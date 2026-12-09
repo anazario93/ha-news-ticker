@@ -60,6 +60,8 @@ def _parse_feed(xml_text: str, feed_label: str, feed_url: str) -> list[dict]:
                 link = link_node.attrib.get("href", "")
         else:
             link = _tag_text(item, ("link",))
+        if link and urlparse(link).scheme not in ("http", "https"):
+            link = ""
         if title:
             results.append({
                 "source": source, "title": title, "snippet": description,
@@ -80,6 +82,7 @@ def _parse_feed(xml_text: str, feed_label: str, feed_url: str) -> list[dict]:
 @websocket_api.async_response
 async def websocket_fetch(hass: HomeAssistant, connection, msg: dict) -> None:
     """Fetch and parse configured RSS/Atom feeds."""
+    connection.require_admin()
     feeds = msg["feeds"][:MAX_FEEDS]
     session = async_get_clientsession(hass)
     stories: list[dict] = []

@@ -73,6 +73,7 @@ class HANewsTickerCard extends HTMLElement {
     this._config={interval:30,limit:20,headline_size:22,snippet_size:13,show_navigation:true,show_progress:true,...config};
     this.render();
     if (this._hass) this.loadFeeds();
+    if (this.isConnected) this.startTimers();
   }
   set hass(hass) {
     this._hass=hass;

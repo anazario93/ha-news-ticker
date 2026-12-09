@@ -1,0 +1,12 @@
+{
+  "domain": "anaz_news_ticker",
+  "name": "Anaz News Ticker",
+  "version": "1.0.1",
+  "documentation": "https://github.com/anazario93/ha-news-ticker",
+  "issue_tracker": "https://github.com/anazario93/ha-news-ticker/issues",
+  "codeowners": [
+    "@anazario93"
+  ],
+  "iot_class": "cloud_polling",
+  "requirements": []
+}

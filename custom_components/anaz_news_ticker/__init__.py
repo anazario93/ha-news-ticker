@@ -111,6 +111,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     websocket_api.async_register_command(hass, websocket_fetch)
     card_path = hass.config.path("custom_components", DOMAIN, "www", "news-ticker-card.js")
     await hass.http.async_register_static_paths([
-        StaticPathConfig("/news-ticker/news-ticker-card.js", card_path, cache_headers=True)
+        StaticPathConfig("/anaz-news-ticker/news-ticker-card.js", card_path, cache_headers=True)
     ])
     return True

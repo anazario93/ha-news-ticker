@@ -89,7 +89,7 @@ class HANewsTickerCard extends HTMLElement {
     if (!this._hass || !this._config) return;
     try {
       const result=await this._hass.connection.sendMessagePromise({
-        type:"news_ticker/fetch", feeds:this._config.feeds, limit:this._config.limit
+        type:"anaz_news_ticker/fetch", feeds:this._config.feeds, limit:this._config.limit
       });
       this._stories=result.stories||[];
       this._errors=result.errors||[];

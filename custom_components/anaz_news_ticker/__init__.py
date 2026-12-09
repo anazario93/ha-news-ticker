@@ -12,6 +12,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import Unauthorized
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "anaz_news_ticker"
@@ -82,7 +83,8 @@ def _parse_feed(xml_text: str, feed_label: str, feed_url: str) -> list[dict]:
 @websocket_api.async_response
 async def websocket_fetch(hass: HomeAssistant, connection, msg: dict) -> None:
     """Fetch and parse configured RSS/Atom feeds."""
-    connection.require_admin()
+    if not connection.user.is_admin:
+        raise Unauthorized()
     feeds = msg["feeds"][:MAX_FEEDS]
     session = async_get_clientsession(hass)
     stories: list[dict] = []

@@ -1,4 +1,4 @@
-# HA News Ticker
+# Anaz News Ticker
 
 A Home Assistant custom Lovelace card that rotates headlines from one or more RSS/Atom feeds. Feed retrieval happens on the Home Assistant backend, avoiding browser CORS restrictions.
 
@@ -21,7 +21,7 @@ A Home Assistant custom Lovelace card that rotates headlines from one or more RS
 1. Open **HACS → Integrations**.
 2. Open the three-dot menu and select **Custom repositories**.
 3. Add `https://github.com/anazario93/ha-news-ticker` with category **Integration**.
-4. Install **HA News Ticker**.
+4. Install **Anaz News Ticker**.
 5. Restart Home Assistant.
 
 ### 2. Enable the integration
@@ -29,16 +29,16 @@ A Home Assistant custom Lovelace card that rotates headlines from one or more RS
 Add this to your `configuration.yaml`:
 
 ```yaml
-news_ticker:
+anaz_news_ticker:
 ```
 
-Restart Home Assistant after adding the integration. The integration serves the card JavaScript at `/news-ticker/news-ticker-card.js`.
+Restart Home Assistant after adding the integration. The integration serves the card JavaScript at `/anaz-news-ticker/news-ticker-card.js`.
 
 ### 3. Add the Lovelace resource
 
 Go to **Settings → Dashboards → Resources → Add Resource** and enter:
 
-- URL: `/news-ticker/news-ticker-card.js`
+- URL: `/anaz-news-ticker/news-ticker-card.js`
 - Resource type: **JavaScript Module**
 
 Refresh the browser after saving.
@@ -46,7 +46,7 @@ Refresh the browser after saving.
 ### 4. Add the card
 
 1. Edit your dashboard and select **Add card**.
-2. Search for **HA News Ticker**.
+2. Search for **Anaz News Ticker**.
 3. Open the Visual Editor.
 4. Enter one or more RSS/Atom feed URLs, one per line.
 
@@ -104,8 +104,8 @@ grid_options:
 
 ## Troubleshooting
 
-- Confirm `news_ticker:` is present in `configuration.yaml` and Home Assistant has been restarted.
-- Confirm the resource URL is `/news-ticker/news-ticker-card.js` and its type is **JavaScript Module**.
+- Confirm `anaz_news_ticker:` is present in `configuration.yaml` and Home Assistant has been restarted.
+- Confirm the resource URL is `/anaz-news-ticker/news-ticker-card.js` and its type is **JavaScript Module**.
 - Check **Settings → System → Logs** for feed retrieval or XML parsing errors.
 - Some publishers block automated requests or provide non-standard feeds.
 

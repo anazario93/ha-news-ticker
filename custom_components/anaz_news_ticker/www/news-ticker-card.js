@@ -2,7 +2,7 @@ const CARD_VERSION = "1.0.0";
 
 class HANewsTickerEditor extends HTMLElement {
   setConfig(config) {
-    this._config = { feeds: [], interval: 30, limit: 20, show_navigation: true, ...config };
+    this._config = { feeds: [], interval: 30, limit: 20, shuffle: false, show_navigation: true, ...config };
     this.render();
   }
   connectedCallback() { if (this._config) this.render(); }
@@ -28,6 +28,7 @@ class HANewsTickerEditor extends HTMLElement {
       </div>
       <label>Card height (grid rows)</label><input id="rows" type="number" min="1" max="12">
       <label>Card width (grid columns)</label><input id="columns" type="number" min="1" max="12">
+      <label><input id="shuffle" type="checkbox" style="width:auto"> Shuffle stories</label>
       <label><input id="show_navigation" type="checkbox" style="width:auto"> Show previous/next navigation</label>
       <label><input id="show_progress" type="checkbox" style="width:auto"> Show story progress indicator</label>
     `;
@@ -36,6 +37,7 @@ class HANewsTickerEditor extends HTMLElement {
     for (const key of ["interval","limit","headline_size","snippet_size"]) this.querySelector("#"+key).value = c[key] ?? ({interval:30,limit:20,headline_size:22,snippet_size:13}[key]);
     this.querySelector("#rows").value = c.grid_options?.rows ?? 2;
     this.querySelector("#columns").value = c.grid_options?.columns ?? "full";
+    this.querySelector("#shuffle").checked = c.shuffle === true;
     this.querySelector("#show_navigation").checked = c.show_navigation !== false;
     this.querySelector("#show_progress").checked = c.show_progress !== false;
     this.querySelectorAll("input,textarea").forEach(el => el.addEventListener("change", () => this.changed()));
@@ -52,6 +54,7 @@ class HANewsTickerEditor extends HTMLElement {
       limit: Math.max(1, Math.min(100, Number(this.querySelector("#limit").value)||20)),
       headline_size: Number(this.querySelector("#headline_size").value)||22,
       snippet_size: Number(this.querySelector("#snippet_size").value)||13,
+      shuffle: this.querySelector("#shuffle").checked,
       show_navigation: this.querySelector("#show_navigation").checked,
       show_progress: this.querySelector("#show_progress").checked,
       grid_options: {...(old.grid_options||{}), rows: Number(this.querySelector("#rows").value)||2, columns: columnsRaw==="full" ? "full" : Number(columnsRaw)||6}
@@ -70,7 +73,7 @@ class HANewsTickerCard extends HTMLElement {
   }
   setConfig(config) {
     if (!config.feeds?.length) throw new Error("Please add at least one RSS feed URL.");
-    this._config={interval:30,limit:20,headline_size:22,snippet_size:13,show_navigation:true,show_progress:true,...config};
+    this._config={interval:30,limit:20,headline_size:22,snippet_size:13,shuffle:false,show_navigation:true,show_progress:true,...config};
     this.render();
     if (this._hass) this.loadFeeds();
     if (this.isConnected) this.startTimers();
@@ -91,7 +94,7 @@ class HANewsTickerCard extends HTMLElement {
       const result=await this._hass.connection.sendMessagePromise({
         type:"anaz_news_ticker/fetch", feeds:this._config.feeds, limit:this._config.limit
       });
-      this._stories=result.stories||[];
+      this._stories=this._config.shuffle ? this.shuffleStories(result.stories||[]) : (result.stories||[]);
       this._errors=result.errors||[];
       this._index=Math.min(this._index,Math.max(0,this._stories.length-1));
       this.render();
@@ -99,6 +102,14 @@ class HANewsTickerCard extends HTMLElement {
       this._errors=[err.message||"Unable to retrieve RSS feeds."];
       this.render();
     }
+  }
+  shuffleStories(stories) {
+    const shuffled=[...stories];
+    for(let i=shuffled.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+    }
+    return shuffled;
   }
   startTimers() {
     this.stopTimers();

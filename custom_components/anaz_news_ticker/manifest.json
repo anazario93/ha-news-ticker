@@ -1,7 +1,7 @@
 {
   "domain": "anaz_news_ticker",
   "name": "Anaz News Ticker",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "documentation": "https://github.com/anazario93/ha-news-ticker",
   "issue_tracker": "https://github.com/anazario93/ha-news-ticker/issues",
   "codeowners": [

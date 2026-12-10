@@ -92,9 +92,9 @@ class HANewsTickerCard extends HTMLElement {
     if (!this._hass || !this._config) return;
     try {
       const result=await this._hass.connection.sendMessagePromise({
-        type:"anaz_news_ticker/fetch", feeds:this._config.feeds, limit:this._config.limit
+        type:"anaz_news_ticker/fetch", feeds:this._config.feeds, limit:this._config.limit, shuffle:this._config.shuffle
       });
-      this._stories=this._config.shuffle ? this.shuffleStories(result.stories||[]) : (result.stories||[]);
+      this._stories=result.stories||[];
       this._errors=result.errors||[];
       this._index=Math.min(this._index,Math.max(0,this._stories.length-1));
       this.render();
@@ -102,14 +102,6 @@ class HANewsTickerCard extends HTMLElement {
       this._errors=[err.message||"Unable to retrieve RSS feeds."];
       this.render();
     }
-  }
-  shuffleStories(stories) {
-    const shuffled=[...stories];
-    for(let i=shuffled.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
-    }
-    return shuffled;
   }
   startTimers() {
     this.stopTimers();

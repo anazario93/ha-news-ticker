@@ -7,6 +7,7 @@ A Home Assistant custom Lovelace card that rotates headlines from one or more RS
 - Multiple RSS 2.0 and Atom feeds.
 - Optional custom source label using `Label|URL` syntax.
 - Automatic story rotation and periodic feed refresh.
+- Optional randomized story order (shuffle).
 - Headline, source, and snippet display.
 - Previous/next controls and story progress dots.
 - Visual Editor configuration.
@@ -68,6 +69,7 @@ The label is optional. If omitted, the feed's title is used.
 | `interval` | Seconds each story stays on screen | `30` |
 | `refresh_interval` | Seconds between feed refreshes | `300` |
 | `limit` | Maximum number of stories to display | `20` |
+| `shuffle` | Randomize story order whenever feeds are loaded or refreshed | `false` |
 | `headline_size` | Headline font size in pixels | `22` |
 | `snippet_size` | Snippet font size in pixels | `13` |
 | `show_navigation` | Show previous/next buttons | `true` |
@@ -86,6 +88,7 @@ feeds:
 interval: 25
 refresh_interval: 300
 limit: 25
+shuffle: true
 headline_size: 23
 snippet_size: 13
 show_navigation: true

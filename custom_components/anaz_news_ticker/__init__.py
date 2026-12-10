@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import html
 import re
 import xml.etree.ElementTree as ET
@@ -82,6 +83,7 @@ def _parse_feed(xml_text: str, feed_label: str, feed_url: str) -> list[dict]:
     vol.Required("type"): "anaz_news_ticker/fetch",
     vol.Required("feeds"): [dict],
     vol.Optional("limit", default=30): vol.All(int, vol.Range(min=1, max=100)),
+    vol.Optional("shuffle", default=False): bool,
 })
 @websocket_api.async_response
 async def websocket_fetch(hass: HomeAssistant, connection, msg: dict) -> None:
@@ -91,6 +93,7 @@ async def websocket_fetch(hass: HomeAssistant, connection, msg: dict) -> None:
     feeds = msg["feeds"][:MAX_FEEDS]
     session = async_get_clientsession(hass)
     stories: list[dict] = []
+    feed_story_groups: list[list[dict]] = []
     errors: list[str] = []
     for feed in feeds:
         url = str(feed.get("url", "")).strip()
@@ -103,11 +106,31 @@ async def websocket_fetch(hass: HomeAssistant, connection, msg: dict) -> None:
             async with session.get(url, timeout=15, headers={"User-Agent": "HA-News-Ticker/1.0"}) as response:
                 response.raise_for_status()
                 body = await response.text()
-            stories.extend(_parse_feed(body, label, url))
+            feed_stories = _parse_feed(body, label, url)
+            stories.extend(feed_stories)
+            if feed_stories:
+                feed_story_groups.append(feed_stories)
         except (Exception) as err:  # Network and feed parsing errors are reported per feed.
             _LOGGER.warning("Unable to load news feed %s: %s", url, err)
             errors.append(f"{label or parsed.hostname}: {str(err)[:140]}")
-    stories = stories[:msg["limit"]]
+    if msg["shuffle"]:
+        # Shuffle across all feeds while guaranteeing each successful feed gets
+        # a chance to contribute before any feed supplies a second story.
+        for group in feed_story_groups:
+            random.shuffle(group)
+        shuffled_stories: list[dict] = []
+        while len(shuffled_stories) < msg["limit"] and feed_story_groups:
+            random.shuffle(feed_story_groups)
+            remaining_groups = []
+            for group in feed_story_groups:
+                if group and len(shuffled_stories) < msg["limit"]:
+                    shuffled_stories.append(group.pop())
+                if group:
+                    remaining_groups.append(group)
+            feed_story_groups = remaining_groups
+        stories = shuffled_stories
+    else:
+        stories = stories[:msg["limit"]]
     connection.send_result(msg["id"], {"stories": stories, "errors": errors, "updated": datetime.now(timezone.utc).isoformat()})
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import html
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -24,7 +25,9 @@ MAX_SNIPPET = 500
 def _clean(value: str | None, limit: int = MAX_SNIPPET) -> str:
     if not value:
         return ""
+    value = html.unescape(value)
     value = re.sub(r"<[^>]*>", " ", value)
+    value = html.unescape(value)
     value = re.sub(r"\s+", " ", value).strip()
     return value[:limit]
 

@@ -102,6 +102,7 @@ grid_options:
 
 - The integration currently supports RSS 2.0 and Atom feeds.
 - A maximum of 10 feeds can be requested by one card.
+- Feed retrieval is available to authenticated Home Assistant users, including non-admin kiosk accounts. Home Assistant's WebSocket authentication is still required.
 - Feed content is provided by third-party publishers; availability and snippet quality vary.
 - This is a frontend card plus a small backend integration. Both are installed from this repository.
 
